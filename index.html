@@ -1,0 +1,364 @@
+# NBA-Play-2026
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 NBA Playoffs · 次輪戰力全解析 (0:0 準備開戰)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@300;400;700;900&family=Barlow+Condensed:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617; --card: #0f172a; --accent: #fbbf24;
+            --white: #f8fafc; --silver: #94a3b8; --border: rgba(251,191,36,0.15);
+            --red: #ef4444; --blue: #3b82f6; --gold: #fbbf24;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--white); font-family: 'Noto Sans TC', sans-serif; line-height: 1.6; overflow-x: hidden; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* SVG Logo Library */
+        .hidden-svg { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+        /* Header & Hero */
+        header { height: 80vh; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); background: radial-gradient(circle at center, #1e293b 0%, #020617 100%); }
+        .hero-content { text-align: center; z-index: 10; }
+        .hero-content h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(80px, 15vw, 180px); line-height: 0.8; margin-bottom: 20px; }
+        .hero-content h1 span { display: block; background: linear-gradient(to bottom, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .badge { display: inline-block; padding: 5px 15px; border: 1px solid var(--accent); color: var(--accent); font-weight: 700; font-family: 'Barlow Condensed'; letter-spacing: 2px; margin-bottom: 10px; border-radius: 2px; }
+
+        /* Navigation */
+        nav { sticky: top; top: 0; background: rgba(2,6,23,0.95); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid var(--border); }
+        .nav-inner { display: flex; justify-content: center; gap: 10px; padding: 15px 0; overflow-x: auto; scrollbar-width: none; }
+        .nav-inner::-webkit-scrollbar { display: none; }
+        .nav-btn { background: none; border: none; color: var(--silver); cursor: pointer; font-family: 'Barlow Condensed'; font-weight: 800; font-size: 18px; padding: 5px 15px; transition: 0.3s; white-space: nowrap; }
+        .nav-btn.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+        /* Section Styling */
+        section { padding: 80px 0; display: none; }
+        section.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { font-family: 'Bebas Neue'; font-size: 60px; margin-bottom: 40px; text-align: center; letter-spacing: 2px; }
+        .section-title em { font-style: normal; color: var(--accent); }
+
+        /* Matchup Card */
+        .matchup-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; margin-bottom: 30px; position: relative; transition: 0.3s; }
+        .matchup-card:hover { border-color: var(--accent); box-shadow: 0 0 20px rgba(251,191,36,0.1); }
+        .matchup-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; margin-bottom: 20px; }
+        .matchup-vs { display: flex; align-items: center; justify-content: center; gap: 40px; margin: 30px 0; }
+        .team-box { text-align: center; flex: 1; }
+        .team-logo { width: 100px; height: 100px; margin: 0 auto 15px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1)); }
+        .team-logo svg { width: 100%; height: 100%; }
+        .team-name { font-family: 'Bebas Neue'; font-size: 36px; letter-spacing: 1px; }
+        .team-seed { font-size: 14px; color: var(--accent); letter-spacing: 2px; font-weight: 700; }
+        .vs-text { font-family: 'Bebas Neue'; font-size: 60px; color: rgba(251,191,36,0.2); }
+
+        /* Series Score Overlay */
+        .series-status { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; background: var(--bg); padding: 5px 20px; border: 1px solid var(--border); border-radius: 40px; font-family: 'Bebas Neue'; font-size: 24px; color: var(--accent); }
+
+        /* Analysis Table */
+        .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        .analysis-item { background: rgba(255,255,255,0.02); padding: 20px; border-radius: 8px; border-left: 4px solid var(--accent); }
+        .analysis-item h4 { font-family: 'Barlow Condensed'; font-size: 20px; color: var(--accent); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* Expert Quote */
+        .quote-box { background: rgba(251,191,36,0.05); border: 1px dashed var(--accent); padding: 25px; border-radius: 12px; margin-top: 25px; }
+        .quote-text { font-style: italic; color: #cbd5e1; font-size: 15px; }
+        .quote-author { display: block; margin-top: 10px; font-weight: 700; color: var(--accent); font-family: 'Barlow Condensed'; letter-spacing: 1px; }
+
+        /* Stats Bar */
+        .stat-row { margin-bottom: 15px; }
+        .stat-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; font-family: 'Barlow Condensed'; font-weight: 700; }
+        .stat-bar-bg { height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+        .stat-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 4px; }
+
+        footer { text-align: center; padding: 60px 0; border-top: 1px solid var(--border); color: var(--silver); font-size: 13px; }
+
+        @media (max-width: 768px) {
+            .matchup-vs { flex-direction: column; gap: 20px; }
+            .analysis-grid { grid-template-columns: 1fr; }
+            .vs-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- SVG LOGO LIBRARY (打包所有球隊 Logo) -->
+<svg class="hidden-svg">
+    <defs>
+        <symbol id="logo-nyk" viewBox="0 0 100 100">
+            <rect width="100" height="100" rx="15" fill="#006BB6"/>
+            <polygon points="15,85 50,15 85,85" fill="#F58426"/>
+            <text x="50" y="75" text-anchor="middle" font-size="14" fill="#fff" font-family="Arial Black">NYK</text>
+        </symbol>
+        <symbol id="logo-phi" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#EF4444"/>
+            <circle cx="50" cy="50" r="35" fill="#006BB6"/>
+            <text x="50" y="65" text-anchor="middle" font-size="36" fill="#fff" font-family="Arial Black">76</text>
+        </symbol>
+        <symbol id="logo-det" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#1D42BA"/>
+            <rect x="25" y="25" width="50" height="50" fill="#C8102E" rx="5"/>
+            <text x="50" y="58" text-anchor="middle" font-size="12" fill="#fff" font-family="Arial Black">PISTONS</text>
+        </symbol>
+        <symbol id="logo-cle" viewBox="0 0 100 100">
+            <path d="M20,20 L80,20 L80,80 L20,80 Z" fill="#860038"/>
+            <path d="M40,30 L60,30 L60,70 L40,70 Z" fill="#FDBB30"/>
+            <path d="M10,50 L90,50" stroke="#fff" stroke-width="5"/>
+        </symbol>
+        <symbol id="logo-okc" viewBox="0 0 100 100">
+            <path d="M10,20 L90,20 L75,85 L50,95 L25,85 Z" fill="#007AC1"/>
+            <path d="M50,30 L35,60 L50,60 L45,85 L65,50 L50,50 Z" fill="#EF3B24"/>
+        </symbol>
+        <symbol id="logo-lal" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#FDB927"/>
+            <text x="50" y="60" text-anchor="middle" font-size="22" fill="#552583" font-family="Arial Black">LAKERS</text>
+            <path d="M10,50 Q50,10 90,50 Q50,90 10,50" fill="none" stroke="#552583" stroke-width="2"/>
+        </symbol>
+        <symbol id="logo-sas" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#000" rx="15"/>
+            <path d="M30,20 L30,80 L70,80" fill="none" stroke="#C4CED4" stroke-width="8"/>
+            <circle cx="70" cy="80" r="12" fill="#C4CED4"/>
+        </symbol>
+        <symbol id="logo-min" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="45" fill="#0C2340"/>
+            <path d="M30,80 Q50,10 70,80" fill="#236192"/>
+            <circle cx="60" cy="35" r="4" fill="#78BE20"/>
+        </symbol>
+    </defs>
+</svg>
+
+<header>
+    <div class="hero-content">
+        <div class="badge">CONFERENCE SEMIFINALS · 2026</div>
+        <h1>ELITE<span>EIGHT</span></h1>
+        <p style="letter-spacing: 8px; color: var(--accent); font-weight: 300; margin-top: 10px;">次輪對決 · 戰火一觸即發</p>
+    </div>
+</header>
+
+<nav>
+    <div class="container nav-inner">
+        <button class="nav-btn active" onclick="switchSec('east')">🏀 東區半決賽</button>
+        <button class="nav-btn" onclick="switchSec('west')">⚡ 西區半決賽</button>
+        <button class="nav-btn" onclick="switchSec('predictions')">🔮 權威預測</button>
+        <button class="nav-btn" onclick="switchSec('legends')">🎙️ 傳奇觀點</button>
+    </div>
+</nav>
+
+<div class="container">
+    
+    <!-- EASTERN CONFERENCE -->
+    <section id="east" class="active">
+        <h2 class="section-title">東區 <em>SEMIFINALS</em></h2>
+        
+        <!-- NYK vs PHI -->
+        <div class="matchup-card">
+            <div class="matchup-header">
+                <span class="badge">G1 預告</span>
+                <span style="color: var(--accent);">SERIES 0 - 0</span>
+            </div>
+            <div class="matchup-vs">
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-nyk"/></svg></div>
+                    <div class="team-seed">#3 SEED</div>
+                    <div class="team-name">KNICKS</div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-phi"/></svg></div>
+                    <div class="team-seed">#7 SEED</div>
+                    <div class="team-name">76ERS</div>
+                </div>
+            </div>
+            <div class="series-status">系列賽準備開打</div>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <h4>戰力分析</h4>
+                    <p>尼克主場優勢極大，KAT 與 Robinson 的雙塔配置將對費城禁區造成窒息壓力。費城則需看 Maxey 是否能延續首輪的瘋狂手感。</p>
+                </div>
+                <div class="analysis-item">
+                    <h4>勝負手 (Key Ability)</h4>
+                    <p><strong>Jalen Brunson：</strong> 無解的中距離急停與造犯規能力。<strong>Tyrese Maxey：</strong> 轉換進攻的閃電速度與關鍵壓哨球韌性。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DET vs CLE -->
+        <div class="matchup-card">
+            <div class="matchup-header">
+                <span class="badge">G1 預告</span>
+                <span style="color: var(--accent);">SERIES 0 - 0</span>
+            </div>
+            <div class="matchup-vs">
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-det"/></svg></div>
+                    <div class="team-seed">#1 SEED</div>
+                    <div class="team-name">PISTONS</div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-cle"/></svg></div>
+                    <div class="team-seed">#4 SEED</div>
+                    <div class="team-name">CAVALIERS</div>
+                </div>
+            </div>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <h4>戰力分析</h4>
+                    <p>底特律重返東區第一，靠的是聯盟前三的防守效率。騎士則擁有 Harden 與 Mitchell 的老牌全明星後場，經驗值占優。</p>
+                </div>
+                <div class="analysis-item">
+                    <h4>勝負手 (Key Ability)</h4>
+                    <p><strong>Cade Cunningham：</strong> 全場節奏掌控者，場均 8.7 助攻。<strong>Evan Mobley：</strong> 騎士防守支柱，他的換防範圍將決定能否封鎖活塞的切傳。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WESTERN CONFERENCE -->
+    <section id="west">
+        <h2 class="section-title">西區 <em>SEMIFINALS</em></h2>
+
+        <!-- OKC vs LAL -->
+        <div class="matchup-card">
+            <div class="matchup-header">
+                <span class="badge">G1 預告</span>
+                <span style="color: var(--accent);">SERIES 0 - 0</span>
+            </div>
+            <div class="matchup-vs">
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-okc"/></svg></div>
+                    <div class="team-seed">#1 SEED</div>
+                    <div class="team-name">THUNDER</div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-lal"/></svg></div>
+                    <div class="team-seed">#4 SEED</div>
+                    <div class="team-name">LAKERS</div>
+                </div>
+            </div>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <h4>戰力分析</h4>
+                    <p>衛冕軍雷霆以 SGA 為核心，陣容深度與失誤管控是全聯盟最強。湖人雖然 Luka 缺陣，但 LeBron 41 歲的經驗仍不可小覷。</p>
+                </div>
+                <div class="analysis-item">
+                    <h4>勝負手 (Key Ability)</h4>
+                    <p><strong>SGA：</strong> 55.1% 命中率的 MVP 統治力。<strong>LeBron James：</strong> 第 19 次季後賽，史上最強大腦，與 Bronny 的父子默契是奇兵戰術。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SAS vs MIN -->
+        <div class="matchup-card">
+            <div class="matchup-header">
+                <span class="badge">G1 預告</span>
+                <span style="color: var(--accent);">SERIES 0 - 0</span>
+            </div>
+            <div class="matchup-vs">
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-sas"/></svg></div>
+                    <div class="team-seed">#2 SEED</div>
+                    <div class="team-name">SPURS</div>
+                </div>
+                <div class="vs-text">VS</div>
+                <div class="team-box">
+                    <div class="team-logo"><svg><use href="#logo-min"/></svg></div>
+                    <div class="team-seed">#6 SEED</div>
+                    <div class="team-name">WOLVES</div>
+                </div>
+            </div>
+            <div class="analysis-grid">
+                <div class="analysis-item">
+                    <h4>戰力分析</h4>
+                    <p>馬刺是全聯盟最年輕且節奏最快的球隊，Wemby 的防守範圍足以改寫比賽規律。灰狼則擁有強大的鋒線群，對抗性極強。</p>
+                </div>
+                <div class="analysis-item">
+                    <h4>勝負手 (Key Ability)</h4>
+                    <p><strong>Victor Wembanyama：</strong> 全票 DPOY 的蓋帽威懾力與三分射程。<strong>Anthony Edwards：</strong> 灰狼引擎，其爆炸性的第一步能否撕裂馬刺防線？</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREDICTIONS -->
+    <section id="predictions">
+        <h2 class="section-title">權威 <em>PREDICTIONS</em></h2>
+        <div class="matchup-card">
+            <h3 style="font-family: 'Barlow Condensed'; margin-bottom: 25px; color: var(--accent);">ESPN BPI 系列賽勝率預測</h3>
+            <div class="stat-row">
+                <div class="stat-label"><span>OKC Thunder (西區 #1)</span><span>76%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 76%;"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>NY Knicks (東區 #3)</span><span>62%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 62%;"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>SA Spurs (西區 #2)</span><span>58%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 58%;"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-label"><span>DET Pistons (東區 #1)</span><span>52%</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 52%;"></div></div>
+            </div>
+        </div>
+
+        <div class="analysis-grid">
+            <div class="analysis-item">
+                <h4>NBC Sports 觀點</h4>
+                <p>將「馬刺 vs 灰狼」列為本輪最精彩對決，稱其為「現代大個子與傳統硬派防守的碰撞」。</p>
+            </div>
+            <div class="analysis-item">
+                <h4>CBS Sports 警示</h4>
+                <p>雖然雷霆是大熱門，但 LeBron James 在季後賽的調整能力是任何數據模擬都無法完全涵蓋的變數。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGENDS -->
+    <section id="legends">
+        <h2 class="section-title">傳奇 <em>VOICES</em></h2>
+        <div class="analysis-grid">
+            <div class="quote-box">
+                <p class="quote-text">「SGA 讓我想起年輕時的 Jordan。他在場上有一種不緊不慢的掌控感，那是偉大球員才有的氣質。」</p>
+                <span class="quote-author">— Charles Barkley, Inside The NBA</span>
+            </div>
+            <div class="quote-box">
+                <p class="quote-text">「Wembanyama 的防守天賦甚至超越了我 22 歲的時候。聖安東尼奧的未來已經掌握在他手中。」</p>
+                <span class="quote-author">— Tim Duncan, 5x NBA Champion</span>
+            </div>
+            <div class="quote-box">
+                <p class="quote-text">「湖人 Luka 缺陣固然傷心，但能看到 LeBron 與兒子在季後賽同場競技，這對籃球這項運動來說已經是奇蹟。」</p>
+                <span class="quote-author">— Magic Johnson, Lakers Legend</span>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer>
+    <div class="container">
+        <p>© 2026 NBA PLAYOFFS ELITE 8 ANALYSIS SYSTEM</p>
+        <p style="margin-top: 10px; opacity: 0.5;">Data sourced from Official NBA Partners & Advanced Analytics Lab.</p>
+    </div>
+</footer>
+
+<script>
+    function switchSec(id) {
+        // Hide all
+        document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+        // Show target
+        document.getElementById(id).classList.add('active');
+        // Update nav
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        // Smooth scroll to top of section area
+        window.scrollTo({ top: 350, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
